@@ -14,14 +14,12 @@ const pesos = n => '$' + Number(n).toLocaleString('es-MX', { maximumFractionDigi
 document.getElementById('tFolio').textContent = 'Folio ' + (folio || '—');
 
 // El QR abre el panel de admin con solo este pedido
-const canvas = document.getElementById('tQr');
+const caja = document.getElementById('tQr');
 const urlPanel = new URL('admin.html?folio=' + encodeURIComponent(folio), location.href).href;
 if (folio && window.QRCode) {
-  QRCode.toCanvas(canvas, urlPanel, { width: 220, margin: 1 }, err => {
-    if (err) canvas.replaceWith(Object.assign(document.createElement('p'), { textContent: 'No se pudo generar el código QR. Da tu folio en el mostrador.' }));
-  });
+  new QRCode(caja, { text: urlPanel, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
 } else {
-  canvas.replaceWith(Object.assign(document.createElement('p'), { textContent: 'Da tu folio en el mostrador para recoger tu pedido.' }));
+  caja.textContent = 'No se pudo cargar el código QR. Da tu folio en el mostrador.';
 }
 
 if (ticket) {

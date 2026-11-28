@@ -846,3 +846,5 @@
 .ticket-pago{ font-size:0.95rem; margin:12px 0; }
 .ticket-card .ped-info-bloque{ margin:16px 0 0; }
 .ticket-btn{ display:flex; width:100%; margin-top:20px; text-decoration:none; text-align:center; justify-content:center; }
+.qr-caja{ display:flex; justify-content:center; min-height:220px; }
+.qr-caja img, .qr-caja canvas{ width:220px; height:220px; max-width:100%; }
