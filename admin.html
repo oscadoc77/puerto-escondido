@@ -277,6 +277,10 @@ async function verificarSesion() {
     cargarGraficas();
     suscribirTiempoReal();
     suscribirPedidos();
+    // Si llegó por QR de un pedido, abre directo la pestaña de pedidos
+    if (new URLSearchParams(location.search).get('folio')) {
+      document.querySelector('.tab[data-tab="tabPedidos"]').click();
+    }
   } else {
     loginView.classList.remove('hidden');
     appView.classList.add('hidden');
@@ -609,11 +613,12 @@ const buscadorPedidos = document.getElementById('buscadorPedidos');
 const filtroEstadoPedido = document.getElementById('filtroEstadoPedido');
 
 async function cargarPedidos() {
-  const { data, error } = await db
-    .from('pedidos')
-    .select('id, folio, detalle, total, estado, notas, creado_en, clientes ( nombre, telefono )')
-    .order('creado_en', { ascending: false })
-    .limit(200);
+  // Si se llegó desde el código QR, solo se trae ese pedido
+  const folioBuscado = new URLSearchParams(location.search).get('folio');
+  let q = db.from('pedidos')
+    .select('id, folio, detalle, total, estado, notas, creado_en, clientes ( nombre, telefono )');
+  q = folioBuscado ? q.eq('folio', folioBuscado) : q.order('creado_en', { ascending: false }).limit(200);
+  const { data, error } = await q;
   if (error) {
     console.error(error);
     document.getElementById('listaPedidos').innerHTML = '<p class="mono">No se pudieron cargar los pedidos. Revisa que se haya ejecutado el SQL de permisos de pedidos.</p>';
@@ -643,9 +648,13 @@ function renderPedidos() {
       || String(p.clientes?.telefono || '').includes(q);
   });
 
-  if (!lista.length) { cont.innerHTML = '<p class="mono">No hay pedidos con este filtro.</p>'; return; }
+  const folioBuscado = new URLSearchParams(location.search).get('folio');
+  const aviso = folioBuscado
+    ? `<p class="mono" style="font-size:0.9rem;">Pedido escaneado: <strong>${esc(folioBuscado)}</strong> · <a href="admin.html">Ver todos los pedidos</a></p>`
+    : '';
+  if (!lista.length) { cont.innerHTML = aviso + '<p class="mono">No hay pedidos con este filtro.</p>'; return; }
 
-  cont.innerHTML = lista.map(p => {
+  cont.innerHTML = aviso + lista.map(p => {
     const c = p.clientes || {};
     const items = (p.detalle || []).map(d =>
       `<li>${esc(d.cantidad)} × ${esc(d.nombre)}${d.variante ? ' (' + esc(d.variante) + ')' : ''}${d.unidad ? ' · ' + esc(d.unidad) : ''} — $${esc(d.subtotal)}</li>`

@@ -833,3 +833,16 @@
   .nav-actions a[href="#ticket-form"], .nav-actions a[href="index.html#ticket-form"] { display: none !important; }
 }
 .llamar-msg{ color:rgba(239,230,210,0.85); font-size:0.95rem; margin-top:18px; }
+
+/* ===== CONFIRMACIÓN DE PEDIDO (ticket.html) ===== */
+.ticket-card{ max-width:520px; margin:24px auto 0; background:#fff; border:1px solid var(--line); border-radius:14px; padding:24px; }
+.ticket-card h1{ font-size:clamp(1.8rem,5vw,2.4rem); margin:4px 0 10px; }
+.ticket-folio{ font-family:'IBM Plex Mono', monospace; font-size:1.5rem; color:var(--blue); margin:0 0 16px; }
+.ticket-qr{ display:grid; justify-items:center; gap:8px; padding:16px 0; border-top:1px dashed var(--line); border-bottom:1px dashed var(--line); margin-bottom:16px; }
+.ticket-qr canvas{ max-width:220px; width:100%; height:auto; }
+.ticket-qr p{ font-size:0.9rem; color:var(--ink-soft); text-align:center; margin:0; }
+.ticket-nombre{ font-weight:600; margin-bottom:8px; }
+.ticket-total{ display:flex; justify-content:space-between; border-top:1px solid var(--line); margin-top:12px; padding-top:12px; font-size:1.15rem; }
+.ticket-pago{ font-size:0.95rem; margin:12px 0; }
+.ticket-card .ped-info-bloque{ margin:16px 0 0; }
+.ticket-btn{ display:flex; width:100%; margin-top:20px; text-decoration:none; text-align:center; justify-content:center; }

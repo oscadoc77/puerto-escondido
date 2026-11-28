@@ -161,15 +161,15 @@ $('pedidoForm').addEventListener('submit', async e => {
     validarFormulario();
     return;
   }
-  mensaje(`¡Pedido recibido! Folio ${data.folio}. Total ${pesos(data.total)}, pagas al recoger en ${DIRECCION}. Tiempo aprox. de preparación: ${PREPARACION_MIN} min.`, 'ok');
-  carrito = {};
-  tocado = { nombre: false, telefono: false };
-  $('pedidoForm').reset();
-  $('errNombre').textContent = '';
-  $('errTelefono').textContent = '';
-  renderMenu();
-  actualizarResumen();
-  $('pedMensaje').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  // Guarda el ticket para la página de confirmación (solo en este navegador)
+  const ticket = {
+    folio: data.folio,
+    total: data.total,
+    nombre: nombreVal(),
+    lineas: Object.values(carrito).map(l => ({ nombre: l.nombre, variante: l.variante || '', cantidad: l.cantidad, subtotal: l.precio * l.cantidad }))
+  };
+  try { sessionStorage.setItem('ultimoPedido', JSON.stringify(ticket)); } catch (err) { /* sin almacenamiento: la página muestra solo el folio */ }
+  window.location.href = 'ticket.html?folio=' + encodeURIComponent(data.folio);
 });
 
 async function cargarMenu() {
