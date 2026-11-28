@@ -148,6 +148,8 @@
   .tab { background: #fff; border: 1px solid var(--line); color: var(--ink); padding: 10px 18px; border-radius: 999px; font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; }
   .tab.active { background: var(--dark); color: var(--paper); border-color: var(--dark); }
   .tab { min-height: 44px; }
+  .stats-titulo { font-size: 1.25rem; margin: 6px 0 8px; }
+  .stats-titulo.segunda { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
   .btn-accion { width: 100%; min-height: 44px; margin-bottom: 8px; background: var(--blue); color: #fff; font-size: 0.95rem; }
   .btn-accion:hover { filter: brightness(0.94); }
   .control-inline { min-height: 44px; }
@@ -190,6 +192,7 @@
     </nav>
 
     <section id="tabEstadisticas" class="tab-panel hidden">
+      <h2 class="stats-titulo">Reservaciones</h2>
       <p class="kpi-periodo" id="kpiPeriodo"></p>
       <div class="stats">
         <div class="stat-card"><span>Reservaciones hoy</span><strong id="statTotal">0</strong></div>
@@ -201,6 +204,20 @@
         <div class="chart-card"><h3>Comensales por hora (±14 días)</h3><div class="chart-box"><canvas id="chartTurnos"></canvas></div></div>
         <div class="chart-card"><h3>Estatus de reservaciones</h3><div class="chart-box"><canvas id="chartEstados"></canvas></div></div>
         <div class="chart-card"><h3>Clientes nuevos vs frecuentes</h3><div class="chart-box"><canvas id="chartClientes"></canvas></div></div>
+      </div>
+
+      <h2 class="stats-titulo segunda">Pedidos para recoger</h2>
+      <p class="kpi-periodo">Hoy y últimos 14 días · ventas y conteos sin pedidos cancelados</p>
+      <div class="stats">
+        <div class="stat-card"><span>Pedidos hoy</span><strong id="statPedidosHoy">0</strong></div>
+        <div class="stat-card"><span>Ventas hoy</span><strong id="statVentasHoy">$0</strong></div>
+        <div class="stat-card"><span>Ticket promedio hoy</span><strong id="statTicketHoy">$0</strong></div>
+      </div>
+      <div class="charts">
+        <div class="chart-card"><h3>Pedidos por día (últimos 14 días)</h3><div class="chart-box"><canvas id="chartPedidosDias"></canvas></div></div>
+        <div class="chart-card"><h3>Ventas por día (últimos 14 días)</h3><div class="chart-box"><canvas id="chartVentasDias"></canvas></div></div>
+        <div class="chart-card"><h3>Platillos más pedidos (últimos 30 días)</h3><div class="chart-box"><canvas id="chartPlatillos"></canvas></div></div>
+        <div class="chart-card"><h3>Estado de los pedidos (últimos 30 días)</h3><div class="chart-box"><canvas id="chartEstadosPedido"></canvas></div></div>
       </div>
     </section>
 
@@ -587,6 +604,97 @@ async function cargarGraficas() {
     },
     options: opcionesDona()
   });
+
+  cargarGraficasPedidos();
+}
+
+// ===== ESTADÍSTICAS DE PEDIDOS =====
+const pesosAdmin = n => '$' + Number(n).toLocaleString('es-MX', { maximumFractionDigits: 0 });
+const fechaLocal = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+
+function opcionesVentas() {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => pesosAdmin(ctx.parsed.y) } } },
+    datasets: { bar: { maxBarThickness: 26 } },
+    scales: { y: { beginAtZero: true, ticks: { callback: v => pesosAdmin(v) } } }
+  };
+}
+
+function opcionesTopPlatillos() {
+  return {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    datasets: { bar: { maxBarThickness: 22 } },
+    scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+  };
+}
+
+async function cargarGraficasPedidos() {
+  const hoy = fechaLocalHoy();
+  const desde = new Date(Date.now() - 31 * 86400000).toISOString();
+  const { data, error } = await db
+    .from('pedidos')
+    .select('total, estado, creado_en, detalle')
+    .gte('creado_en', desde);
+  if (error) { console.error(error); return; }
+  const todos = data || [];
+  const vigentes = todos.filter(p => p.estado !== 'cancelado');
+  const diaDe = p => fechaLocal(new Date(p.creado_en));
+  const suma = lista => lista.reduce((s, p) => s + Number(p.total), 0);
+
+  // KPIs de hoy
+  const deHoy = vigentes.filter(p => diaDe(p) === hoy);
+  document.getElementById('statPedidosHoy').textContent = deHoy.length;
+  document.getElementById('statVentasHoy').textContent = pesosAdmin(suma(deHoy));
+  document.getElementById('statTicketHoy').textContent = pesosAdmin(deHoy.length ? suma(deHoy) / deHoy.length : 0);
+
+  // Pedidos y ventas por día (últimos 14 días)
+  const etiquetas = [], conteo = [], ventas = [];
+  for (let i = -13; i <= 0; i++) {
+    const f = sumarDias(hoy, i);
+    const delDia = vigentes.filter(p => diaDe(p) === f);
+    etiquetas.push(f.slice(8) + '/' + f.slice(5, 7));
+    conteo.push(delDia.length);
+    ventas.push(suma(delDia));
+  }
+  dibujarGrafica('chartPedidosDias', {
+    type: 'bar',
+    data: { labels: etiquetas, datasets: [{ label: 'Pedidos', data: conteo, backgroundColor: COLORES.azul, borderRadius: 4 }] },
+    options: opcionesBarras()
+  });
+  dibujarGrafica('chartVentasDias', {
+    type: 'bar',
+    data: { labels: etiquetas, datasets: [{ label: 'Ventas', data: ventas, backgroundColor: COLORES.verde, borderRadius: 4 }] },
+    options: opcionesVentas()
+  });
+
+  // Platillos más pedidos (últimos 30 días)
+  const platillos = new Map();
+  vigentes.forEach(p => (p.detalle || []).forEach(d => {
+    const clave = d.nombre + (d.variante ? ' ' + d.variante : '');
+    platillos.set(clave, (platillos.get(clave) || 0) + Number(d.cantidad || 0));
+  }));
+  const top = [...platillos.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  dibujarGrafica('chartPlatillos', {
+    type: 'bar',
+    data: { labels: top.map(t => t[0]), datasets: [{ label: 'Cantidad', data: top.map(t => t[1]), backgroundColor: COLORES.dorado, borderRadius: 4 }] },
+    options: opcionesTopPlatillos()
+  });
+
+  // Estado de los pedidos (últimos 30 días, incluye cancelados)
+  const coloresEstado = { nuevo: COLORES.dorado, pagado: COLORES.azul, entregado: COLORES.verde, cancelado: COLORES.rojo };
+  dibujarGrafica('chartEstadosPedido', {
+    type: 'doughnut',
+    data: {
+      labels: ESTADOS_PEDIDO.map(e => e.label + ' (' + todos.filter(p => p.estado === e.id).length + ')'),
+      datasets: [{ data: ESTADOS_PEDIDO.map(e => todos.filter(p => p.estado === e.id).length), backgroundColor: ESTADOS_PEDIDO.map(e => coloresEstado[e.id]), borderWidth: 0 }]
+    },
+    options: opcionesDona()
+  });
 }
 
 // ===== PESTAÑAS =====
@@ -695,6 +803,7 @@ function cambiarEstadoPedido(id, estado) {
   if (p) { p.estado = estado; renderPedidos(); }
   db.from('pedidos').update({ estado }).eq('id', id).then(({ error }) => {
     if (error) { alert('No se pudo guardar el estado del pedido.'); cargarPedidos(); }
+    else { cargarGraficasPedidos(); }
   });
 }
 
@@ -715,7 +824,7 @@ filtroEstadoPedido.addEventListener('change', renderPedidos);
 function suscribirPedidos() {
   if (canalPedidos) return;
   canalPedidos = db.channel('cambios-pedidos')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'pedidos' }, () => cargarPedidos())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'pedidos' }, () => { cargarPedidos(); cargarGraficasPedidos(); })
     .subscribe();
 }
 </script>
