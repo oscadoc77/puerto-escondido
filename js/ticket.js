@@ -16,9 +16,10 @@ document.getElementById('tFolio').textContent = 'Folio ' + (folio || '—');
 // El QR abre el panel de admin con solo este pedido
 const caja = document.getElementById('tQr');
 const urlPanel = new URL('admin.html?folio=' + encodeURIComponent(folio), location.href).href;
-if (folio && window.QRCode) {
+try {
+  if (!folio || typeof QRCode === 'undefined') throw new Error('sin QR');
   new QRCode(caja, { text: urlPanel, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
-} else {
+} catch (err) {
   caja.textContent = 'No se pudo cargar el código QR. Da tu folio en el mostrador.';
 }
 
