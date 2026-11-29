@@ -3,8 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F1EBDC">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<link rel="icon" type="image/png" href="img/foto1.png">
+<link rel="apple-touch-icon" href="img/foto1.png">
 <title>Puerto Escondido — Haz tu pedido</title>
-<link rel="stylesheet" href="css/estilos.css?v=2026112809">
+<link rel="stylesheet" href="css/estilos.css?v=2026112811">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
@@ -58,12 +63,12 @@
       <form id="pedidoForm" novalidate>
         <div class="ped-campo">
           <label for="pedNombre">Nombre</label>
-          <input id="pedNombre" maxlength="100" autocomplete="name" placeholder="Ej. Ana López">
+          <input id="pedNombre" maxlength="100" autocomplete="name" autocapitalize="words" placeholder="Ej. Ana López">
           <p class="ped-error" id="errNombre" role="alert"></p>
         </div>
         <div class="ped-campo">
           <label for="pedTelefono">Teléfono (10 dígitos)</label>
-          <input id="pedTelefono" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="33 1234 5678">
+          <input id="pedTelefono" type="tel" inputmode="numeric" autocomplete="tel" placeholder="33 1234 5678">
           <p class="ped-error" id="errTelefono" role="alert"></p>
         </div>
         <div class="ped-campo">

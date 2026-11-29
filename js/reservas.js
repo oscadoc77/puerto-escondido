@@ -1,6 +1,6 @@
 const SUPABASE_URL = 'https://qrtngsebgxfgtkzudfey.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_uYNvIEgQk1mpEMMBJkCB8w_d3BlPuuC';
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = (typeof supabase !== 'undefined') ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 // ---- horarios disponibles según el día seleccionado ----
 const horariosPorDia = {
@@ -31,6 +31,7 @@ let folioActual = generarFolio();
 folioPreview.textContent = folioActual;
 
 fechaInput.addEventListener('change', () => {
+  if (!fechaInput.value) { horaSelect.innerHTML = '<option value="">Selecciona</option>'; return; }
   const dia = new Date(fechaInput.value + 'T00:00:00').getDay();
   const horas = horariosPorDia[dia] || [];
   horaSelect.innerHTML = '<option value="">Selecciona</option>';
@@ -56,18 +57,31 @@ function marcarError(campoId, esValido) {
   campo.classList.toggle('error', !esValido);
 }
 
-function validarTelefono(v) {
-  return /^\d{10}$/.test(v.replace(/\D/g, ''));
+// El autocompletar de iOS/Android escribe "+52 33 1234 5678": se quita la lada del país para dejar 10 dígitos
+function normalizarTelefono(v) {
+  let d = String(v).replace(/\D/g, '');
+  if (d.length === 13 && d.startsWith('521')) d = d.slice(3);
+  else if (d.length === 12 && d.startsWith('52')) d = d.slice(2);
+  return d;
 }
+function validarTelefono(v) {
+  return /^\d{10}$/.test(normalizarTelefono(v));
+}
+const telefonoInput = document.getElementById('telefono');
+telefonoInput.addEventListener('change', () => {
+  const d = normalizarTelefono(telefonoInput.value);
+  if (d) telefonoInput.value = d;
+});
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // cierra el teclado
 
   const nombre = document.getElementById('nombre').value.trim();
   const fecha = fechaInput.value;
   const hora = horaSelect.value;
   const personas = document.getElementById('personas').value;
-  const telefonoLimpio = document.getElementById('telefono').value.replace(/\D/g, '');
+  const telefonoLimpio = normalizarTelefono(telefonoInput.value);
   const notas = document.getElementById('notas').value.trim();
 
   let valido = true;
@@ -78,6 +92,11 @@ form.addEventListener('submit', async (e) => {
   marcarError('field-telefono', validarTelefono(telefonoLimpio)); if (!validarTelefono(telefonoLimpio)) valido = false;
 
   if (!valido) return;
+
+  if (!db) {
+    alert('No se pudo conectar. Revisa tu internet y recarga la página.');
+    return;
+  }
 
   submitBtn.disabled = true;
   submitBtn.textContent = 'Registrando mesa...';
@@ -98,7 +117,9 @@ form.addEventListener('submit', async (e) => {
 
   if (error) {
     console.error('Error al guardar en SQL:', error);
-    alert('No se pudo registrar la reservación en este momento. Intenta de nuevo.');
+    alert(/load failed|failed to fetch|networkerror/i.test(String(error.message || ''))
+      ? 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'
+      : 'No se pudo registrar la reservación en este momento. Intenta de nuevo.');
     return;
   }
 
@@ -113,6 +134,8 @@ form.addEventListener('submit', async (e) => {
 
   form.classList.add('hidden');
   confirmBlock.classList.add('show');
+  // El formulario era largo: se lleva la confirmación a la vista
+  (confirmBlock.closest('.ticket-wrap') || confirmBlock).scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 document.getElementById('newReservation').addEventListener('click', () => {

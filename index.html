@@ -3,8 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F1EBDC">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<link rel="icon" type="image/png" href="img/foto1.png">
+<link rel="apple-touch-icon" href="img/foto1.png">
 <title>Puerto Escondido — Reservaciones</title>
-<link rel="stylesheet" href="css/estilos.css?v=2026112809">
+<link rel="stylesheet" href="css/estilos.css?v=2026112811">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
@@ -115,7 +120,7 @@
       <form id="resForm" novalidate>
         <div class="field" id="field-nombre">
           <label for="nombre">Nombre completo</label>
-          <input type="text" id="nombre" name="nombre" placeholder="Cómo te llamamos">
+          <input type="text" id="nombre" name="nombre" placeholder="Cómo te llamamos" autocomplete="name" autocapitalize="words">
           <div class="error-msg">Escribe tu nombre.</div>
         </div>
 
@@ -150,7 +155,7 @@
           </div>
           <div class="field" id="field-telefono">
             <label for="telefono">Teléfono</label>
-            <input type="tel" id="telefono" name="telefono" placeholder="10 dígitos">
+            <input type="tel" id="telefono" name="telefono" placeholder="10 dígitos" autocomplete="tel">
             <div class="error-msg">Número de 10 dígitos.</div>
           </div>
         </div>

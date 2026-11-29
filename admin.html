@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#083A4B">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="date=no, address=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="img/foto1.png">
+<link rel="apple-touch-icon" href="img/foto1.png">
 <title>Panel de Control — Puerto Escondido</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -21,7 +27,11 @@
     --radius: 8px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body { background: var(--paper); color: var(--ink); font-family: 'Work Sans', sans-serif; }
+  a, button, input, select, textarea, label { touch-action: manipulation; }
+  a, button { -webkit-tap-highlight-color: transparent; }
+  .btn:active, .tab:active, .btn-unir:active { filter: brightness(0.9); }
   h1, h2, h3 { font-family: 'Fraunces', serif; }
   .mono { font-family: 'IBM Plex Mono', monospace; }
 
@@ -151,13 +161,20 @@
   .stats-titulo { font-size: 1.25rem; margin: 6px 0 8px; }
   .stats-titulo.segunda { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
   .btn-accion { width: 100%; min-height: 44px; margin-bottom: 8px; background: var(--blue); color: #fff; font-size: 0.95rem; }
-  .btn-accion:hover { filter: brightness(0.94); }
+  @media (hover: hover) { .btn-accion:hover { filter: brightness(0.94); } }
+  .btn-accion:active { filter: brightness(0.9); }
   .control-inline { min-height: 44px; }
   .btn-unir { background: none; border: none; color: var(--ink-soft); font-size: 0.78rem; text-decoration: underline; padding: 8px 0; margin-top: 4px; cursor: pointer; font-family: inherit; min-height: 36px; }
   .kpi-periodo { font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; color: var(--ink-soft); margin: 0 0 10px; }
   .resumen-pedidos { font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; display: flex; gap: 8px 24px; flex-wrap: wrap; }
   .resumen-pedidos strong { color: var(--blue); }
   @media (max-width: 768px) { .btn-accion { font-size: 1rem; } }
+
+  /* Safari/iOS: con letra menor a 16 px el iPhone hace zoom al tocar un campo */
+  @media (max-width: 768px) { input, select, textarea { font-size: 16px !important; } }
+  input[type="date"] { min-width: 0; text-align: left; }
+  input[type="date"]::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; }
+  input[type="search"], input[type="text"], input[type="email"], input[type="password"] { -webkit-appearance: none; appearance: none; }
 </style>
 </head>
 <body>
@@ -167,8 +184,8 @@
   <h2>Puerto Escondido</h2>
   <p>Acceso exclusivo para recepción y gerencia</p>
   <form id="loginForm">
-    <input type="email" id="email" placeholder="Correo del restaurante" required>
-    <input type="password" id="password" placeholder="Contraseña" required>
+    <input type="email" id="email" placeholder="Correo del restaurante" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <input type="password" id="password" placeholder="Contraseña" required autocomplete="current-password">
     <button type="submit" class="btn btn-full">Entrar al sistema</button>
     <p id="loginError" style="color:#E5988A; margin-top:10px; font-size:0.8rem;"></p>
   </form>
@@ -819,6 +836,14 @@ document.getElementById('listaPedidos').addEventListener('change', (e) => {
 
 buscadorPedidos.addEventListener('input', renderPedidos);
 filtroEstadoPedido.addEventListener('change', renderPedidos);
+
+// Safari/iOS suspende la pestaña en segundo plano y corta la conexión en vivo: al volver se refresca todo
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || appView.classList.contains('hidden')) return;
+  cargarReservaciones();
+  cargarGraficas();
+  cargarPedidos();
+});
 
 // Tiempo real: si entra o cambia un pedido, se actualiza la lista
 function suscribirPedidos() {

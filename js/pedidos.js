@@ -1,7 +1,8 @@
 // Página pedidos.html: menú para recoger en sucursal. El total lo calcula el servidor (crear_pedido).
 const SUPABASE_URL = 'https://qrtngsebgxfgtkzudfey.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_uYNvIEgQk1mpEMMBJkCB8w_d3BlPuuC';
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// Si el script de Supabase no cargó (sin internet o bloqueador de contenido), la página avisa en vez de quedarse en blanco
+const db = (typeof supabase !== 'undefined') ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 const WA_NUM = '523331622257';
 const DIRECCION = 'Av. Miguel López de Legaspi 1934, Guadalajara';
@@ -11,6 +12,7 @@ const MAX_CANT = 20;
 let catalogo = [];
 let carrito = {};
 let tocado = { nombre: false, telefono: false };
+let pedidoEnviado = false;
 
 const $ = id => document.getElementById(id);
 function esc(v) {
@@ -20,7 +22,20 @@ const pesos = n => '$' + Number(n).toLocaleString('es-MX', { maximumFractionDigi
 const slug = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 const waLink = t => 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(t);
 const nombreVal = () => $('pedNombre').value.trim();
-const telVal = () => $('pedTelefono').value.replace(/\D/g, '');
+// El autocompletar de iOS/Android escribe el número como "+52 33 1234 5678": se quita la lada del país para dejar 10 dígitos
+function normalizarTelefono(v) {
+  let d = String(v).replace(/\D/g, '');
+  if (d.length === 13 && d.startsWith('521')) d = d.slice(3);
+  else if (d.length === 12 && d.startsWith('52')) d = d.slice(2);
+  return d.slice(0, 10);
+}
+const telVal = () => normalizarTelefono($('pedTelefono').value);
+// Safari muestra los fallos de red como "Load failed": se traduce a algo entendible
+function textoError(error) {
+  const m = String((error && error.message) || '');
+  if (/load failed|failed to fetch|networkerror|network request failed/i.test(m)) return 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.';
+  return m || 'No se pudo registrar tu pedido. Intenta de nuevo.';
+}
 const piezasCarrito = () => Object.values(carrito).reduce((s, l) => s + l.cantidad, 0);
 const totalCarrito = () => Object.values(carrito).reduce((s, l) => s + l.precio * l.cantidad, 0);
 
@@ -139,7 +154,7 @@ $('buscar').addEventListener('input', e => {
 $('pedNombre').addEventListener('input', validarFormulario);
 $('pedNombre').addEventListener('blur', () => { tocado.nombre = true; validarFormulario(); });
 $('pedTelefono').addEventListener('input', e => {
-  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+  e.target.value = normalizarTelefono(e.target.value);
   validarFormulario();
 });
 $('pedTelefono').addEventListener('blur', () => { tocado.telefono = true; validarFormulario(); });
@@ -147,6 +162,7 @@ $('pedTelefono').addEventListener('blur', () => { tocado.telefono = true; valida
 $('pedidoForm').addEventListener('submit', async e => {
   e.preventDefault();
   if ($('btnPedir').disabled) return;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // cierra el teclado
   const items = Object.values(carrito).map(l => ({ id: l.id, cantidad: l.cantidad }));
   const notas = $('pedNotas').value.trim();
   const btn = $('btnPedir');
@@ -157,7 +173,7 @@ $('pedidoForm').addEventListener('submit', async e => {
     p_telefono: telVal(), p_nombre: nombreVal(), p_items: items, p_notas: notas || null
   });
   if (error) {
-    mensaje(error.message || 'No se pudo registrar tu pedido. Intenta de nuevo.', 'error');
+    mensaje(textoError(error), 'error');
     validarFormulario();
     return;
   }
@@ -169,10 +185,20 @@ $('pedidoForm').addEventListener('submit', async e => {
     lineas: Object.values(carrito).map(l => ({ nombre: l.nombre, variante: l.variante || '', cantidad: l.cantidad, subtotal: l.precio * l.cantidad }))
   };
   try { sessionStorage.setItem('ultimoPedido', JSON.stringify(ticket)); } catch (err) { /* sin almacenamiento: la página muestra solo el folio */ }
+  pedidoEnviado = true;
   window.location.href = 'ticket.html?folio=' + encodeURIComponent(data.folio);
 });
 
+// Safari conserva la página al volver con "Atrás" (botón en "Enviando…" y carrito lleno): se recarga limpia para no duplicar el pedido
+window.addEventListener('pageshow', e => { if (e.persisted && pedidoEnviado) location.reload(); });
+// Permite que :active responda al primer toque en iOS
+document.addEventListener('touchstart', () => {}, { passive: true });
+
 async function cargarMenu() {
+  if (!db) {
+    $('pedidosMenu').innerHTML = '<p class="ped-msg error">No se pudo conectar. Revisa tu internet y recarga la página.</p>';
+    return;
+  }
   const { data, error } = await db
     .from('menu_items')
     .select('id, grupo, seccion, nombre, descripcion, variante, precio, unidad, orden')
@@ -195,6 +221,9 @@ function ajustarSticky() {
   document.documentElement.style.setProperty('--hdr', (alto + 8) + 'px');
 }
 window.addEventListener('resize', ajustarSticky);
+window.addEventListener('orientationchange', ajustarSticky);
+window.addEventListener('load', ajustarSticky);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarSticky); // al cargar las tipografías el encabezado cambia de alto
 ajustarSticky();
 
 actualizarResumen();
