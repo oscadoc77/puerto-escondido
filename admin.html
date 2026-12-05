@@ -176,30 +176,40 @@
   input[type="date"]::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; }
   input[type="search"], input[type="text"], input[type="email"], input[type="password"] { -webkit-appearance: none; appearance: none; }
 
-  /* Avisos de pedidos y reservaciones nuevos */
-  .avisos-barra {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap;
-    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 10px 14px; margin-bottom: 14px;
+  /* Avisos de pedidos y reservaciones nuevos (dentro de la página) */
+  .hdr-acciones { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .btn-icono {
+    background: rgba(241,235,220,0.12); color: var(--paper); border: 1px solid rgba(241,235,220,0.35);
+    font-size: 1.1rem; padding: 8px 12px; min-width: 44px; line-height: 1;
   }
-  .avisos-barra.on { border-color: var(--ok); background: rgba(46,125,91,0.07); }
-  .avisos-barra p { font-size: 0.9rem; font-weight: 600; }
-  .avisos-barra small { display: block; font-size: 0.78rem; font-weight: 400; color: var(--ink-soft); margin-top: 2px; }
-  .avisos-barra .btn { background: var(--blue); color: #fff; }
-  .avisos-barra.on .btn { background: #fff; color: var(--ink); border: 1px solid var(--line); }
-  #avisosToasts {
-    position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; flex-direction: column; gap: 10px;
-    width: min(360px, calc(100vw - 32px));
+  .btn-icono[aria-pressed="false"] { opacity: 0.6; }
+  .avisos-ayuda {
+    font-size: 0.85rem; color: var(--ink-soft); background: #fff; border: 1px dashed var(--line);
+    border-radius: var(--radius); padding: 8px 12px; margin-bottom: 14px;
   }
-  .aviso-toast {
-    background: var(--dark); color: var(--paper); border-left: 5px solid var(--gold); border-radius: 10px;
-    padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); cursor: pointer;
-    animation: avisoEntra 0.25s ease-out;
+  #avisosLista {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 60;
+    width: min(560px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 10px;
+    pointer-events: none;
   }
-  .aviso-toast strong { display: block; font-family: 'Fraunces', serif; font-size: 1.05rem; }
-  .aviso-toast span { font-size: 0.9rem; opacity: 0.85; }
-  @keyframes avisoEntra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .aviso-toast { animation: none; } }
+  .aviso {
+    pointer-events: auto; display: flex; align-items: center; gap: 12px;
+    background: var(--dark); color: var(--paper); border-left: 6px solid var(--gold); border-radius: 12px;
+    padding: 12px 6px 12px 16px; box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+    animation: avisoEntra 0.3s ease-out;
+  }
+  .aviso.reservacion { border-left-color: #4DB3CE; }
+  .aviso-icono { font-size: 1.7rem; line-height: 1; }
+  .aviso-texto { flex: 1; min-width: 0; }
+  .aviso-texto strong { display: block; font-family: 'Fraunces', serif; font-size: 1.1rem; }
+  .aviso-texto span { display: block; font-size: 0.92rem; opacity: 0.85; overflow-wrap: anywhere; }
+  .aviso .btn { padding: 8px 18px; }
+  .aviso-cerrar {
+    background: none; border: none; color: var(--paper); font-size: 1.25rem; cursor: pointer;
+    opacity: 0.7; min-width: 44px; min-height: 44px; font-family: inherit;
+  }
+  @keyframes avisoEntra { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .aviso { animation: none; } }
 </style>
 </head>
 <body>
@@ -223,14 +233,14 @@
       <span class="brand">Puerto Escondido — Piso y Recepción</span>
       <small id="userEmail"></small>
     </div>
-    <button class="btn" style="background:rgba(241,235,220,0.12); color:var(--paper); border:1px solid rgba(241,235,220,0.35);" id="logoutBtn">Cerrar sesión</button>
+    <div class="hdr-acciones">
+      <button class="btn btn-icono" id="sonidoBtn" type="button" aria-pressed="true" aria-label="Sonido de los avisos" title="Sonido de los avisos">🔔</button>
+      <button class="btn" style="background:rgba(241,235,220,0.12); color:var(--paper); border:1px solid rgba(241,235,220,0.35);" id="logoutBtn">Cerrar sesión</button>
+    </div>
   </header>
 
   <div class="wrap">
-    <div class="avisos-barra" id="avisosBarra">
-      <p><span id="avisosTexto">🔕 Avisos desactivados</span><small id="avisosAyuda"></small></p>
-      <button class="btn" id="avisosBtn" type="button">Activar avisos</button>
-    </div>
+    <p class="avisos-ayuda hidden" id="avisosAyuda">🔇 Toca la pantalla una vez para habilitar el sonido de los avisos.</p>
     <nav class="tabs">
       <button class="tab" data-tab="tabEstadisticas">Estadísticas</button>
       <button class="tab active" data-tab="tabReservaciones">Reservaciones</button>
@@ -306,7 +316,7 @@
   </div>
 </div>
 
-<div id="avisosToasts" aria-live="polite"></div>
+<div id="avisosLista"></div>
 
 <script>
 const SUPABASE_URL = 'https://qrtngsebgxfgtkzudfey.supabase.co';
@@ -891,33 +901,36 @@ function suscribirPedidos() {
     .subscribe();
 }
 
-// ============ AVISOS: pedido o reservación nuevos ============
-// Suena, muestra un aviso en pantalla y, si la pestaña está en segundo plano, manda una notificación del
-// sistema y hace parpadear el título. Solo funciona con el panel abierto; con el panel cerrado avisa
-// el mensaje al celular (sql/2026-12-05-avisos.sql).
+// ============ AVISOS: pedido o reservación nuevos (dentro de la página) ============
+// Cuando entra un pedido o una reservación aparece un aviso arriba que se queda hasta cerrarlo, suena
+// (se puede silenciar con la campana del encabezado) y, si la pestaña está en segundo plano, el título
+// de la pestaña parpadea. Necesita Realtime activo en Supabase (sql/2026-12-05-realtime.sql).
 const avisos = (() => {
   const tituloOriginal = document.title;
-  const barra = document.getElementById('avisosBarra');
-  const texto = document.getElementById('avisosTexto');
+  const lista = document.getElementById('avisosLista');
   const ayuda = document.getElementById('avisosAyuda');
-  const boton = document.getElementById('avisosBtn');
-  const contenedor = document.getElementById('avisosToasts');
+  const botonSonido = document.getElementById('sonidoBtn');
   const vistos = new Set();
-  let activo = false, audioCtx = null, wakeLock = null, parpadeo = null, pendientes = 0, ultimo = '';
-
-  const leer = () => { try { return localStorage.getItem('avisos') === '1'; } catch (e) { return false; } };
-  const guardar = v => { try { localStorage.setItem('avisos', v ? '1' : '0'); } catch (e) {} };
-  const hayNotif = () => 'Notification' in window;
+  let sonidoOn = true, audioCtx = null, parpadeo = null, pendientes = 0, ultimo = '';
+  try { sonidoOn = localStorage.getItem('avisosSonido') !== '0'; } catch (e) {}
 
   function ctxAudio() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    if (!audioCtx) { audioCtx = new AC(); audioCtx.onstatechange = pintar; }
+    if (!audioCtx) { audioCtx = new AC(); audioCtx.onstatechange = pintarSonido; }
     return audioCtx;
+  }
+
+  function pintarSonido() {
+    botonSonido.textContent = sonidoOn ? '🔔' : '🔕';
+    botonSonido.setAttribute('aria-pressed', String(sonidoOn));
+    // El navegador solo deja sonar después de un toque del usuario: se avisa si todavía falta
+    ayuda.classList.toggle('hidden', !(sonidoOn && audioCtx && audioCtx.state !== 'running'));
   }
 
   // Dos sonidos distintos para distinguirlos de oído: pedido = tres notas que suben; reservación = dos notas
   function sonido(tipo) {
+    if (!sonidoOn) return;
     const c = ctxAudio();
     if (!c) return;
     const notas = tipo === 'pedido' ? [659.25, 783.99, 1046.5] : [523.25, 659.25];
@@ -937,64 +950,26 @@ const avisos = (() => {
         osc.stop(t + 0.5);
       }));
     };
-    if (c.state === 'running') tocar();
-    else c.resume().then(tocar).catch(() => {});
+    if (c.state === 'running') { tocar(); return; }
+    // Si el navegador aún no permite sonar, no se deja el sonido "en cola" para que suene tarde al primer toque
+    Promise.race([c.resume(), new Promise(r => setTimeout(r, 300))])
+      .then(() => { if (c.state === 'running') tocar(); })
+      .catch(() => {});
   }
 
-  function pintar() {
-    barra.classList.toggle('on', activo);
-    texto.textContent = activo ? '🔔 Avisos activados' : '🔕 Avisos desactivados';
-    boton.textContent = activo ? 'Desactivar' : 'Activar avisos';
-    let nota = '';
-    if (activo) {
-      nota = 'Suena y avisa cuando entra un pedido o reservación. Mantén esta pestaña abierta; la pantalla se mantiene encendida.';
-      if (audioCtx && audioCtx.state !== 'running') nota = 'Toca cualquier parte de la pantalla una vez para habilitar el sonido.';
-      if (!hayNotif()) nota += ' Este navegador no permite notificaciones del sistema: solo sonido y aviso en pantalla.';
-      else if (Notification.permission === 'denied') nota += ' Las notificaciones están bloqueadas en el navegador (candado junto a la dirección): solo sonido y aviso en pantalla.';
-    } else {
-      nota = 'Actívalos para que el panel suene y avise cuando llegue algo, sin tener que mirar la pantalla.';
-    }
-    ayuda.textContent = nota;
-  }
-
-  async function pedirPantalla() {
-    if (!activo || wakeLock || document.hidden || !('wakeLock' in navigator)) return;
-    try {
-      wakeLock = await navigator.wakeLock.request('screen');
-      wakeLock.addEventListener('release', () => { wakeLock = null; });
-    } catch (e) { wakeLock = null; }
-  }
-  function soltarPantalla() {
-    if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
-  }
-
-  // El navegador solo deja sonar después de un toque del usuario: se desbloquea con el primero que haya
   function desbloquear() {
-    if (!activo) return;
+    if (!sonidoOn) return;
     const c = ctxAudio();
-    if (c && c.state !== 'running') c.resume().then(pintar).catch(() => {});
+    if (c && c.state !== 'running') c.resume().then(pintarSonido).catch(() => {});
   }
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, desbloquear, { passive: true }));
 
-  async function activar() {
-    activo = true;
-    guardar(true);
-    const c = ctxAudio();
-    if (c) { try { await c.resume(); } catch (e) {} }
-    sonido('pedido'); // prueba: así sabes cómo suena
-    if (hayNotif() && Notification.permission === 'default') {
-      try { await Notification.requestPermission(); } catch (e) {}
-    }
-    pedirPantalla();
-    pintar();
-  }
-  function desactivar() {
-    activo = false;
-    guardar(false);
-    soltarPantalla();
-    detenerParpadeo();
-    pintar();
-  }
+  botonSonido.addEventListener('click', () => {
+    sonidoOn = !sonidoOn;
+    try { localStorage.setItem('avisosSonido', sonidoOn ? '1' : '0'); } catch (e) {}
+    if (sonidoOn) { ctxAudio(); sonido('pedido'); } // prueba: así sabes cómo suena
+    pintarSonido();
+  });
 
   function parpadear(titulo) {
     pendientes++;
@@ -1011,32 +986,50 @@ const avisos = (() => {
     pendientes = 0;
     document.title = tituloOriginal;
   }
+  window.addEventListener('focus', detenerParpadeo);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) detenerParpadeo(); });
 
-  function irA(tipo) {
-    window.focus();
-    const tab = document.querySelector('.tab[data-tab="' + (tipo === 'pedido' ? 'tabPedidos' : 'tabReservaciones') + '"]');
+  function abrirPestana(id) {
+    const tab = document.querySelector('.tab[data-tab="' + id + '"]');
     if (tab) tab.click();
   }
-
-  function aviso(tipo, titulo, cuerpo) {
-    const el = document.createElement('div');
-    el.className = 'aviso-toast';
-    el.setAttribute('role', 'status');
-    const t = document.createElement('strong'); t.textContent = titulo;
-    const b = document.createElement('span'); b.textContent = cuerpo;
-    el.append(t, b);
-    el.addEventListener('click', () => { irA(tipo); el.remove(); });
-    contenedor.append(el);
-    while (contenedor.children.length > 4) contenedor.firstElementChild.remove();
-    setTimeout(() => el.remove(), 20000);
+  // "Ver": abre la pestaña y quita los filtros que podrían esconder lo nuevo
+  function irA(tipo, fila) {
+    if (tipo === 'pedido') {
+      if (new URLSearchParams(location.search).get('folio')) history.replaceState(null, '', location.pathname);
+      buscadorPedidos.value = '';
+      filtroEstadoPedido.value = '';
+      abrirPestana('tabPedidos');
+      cargarPedidos();
+    } else {
+      modoTodas = false;
+      if (fila && fila.fecha) filtroFecha.value = String(fila.fecha).slice(0, 10);
+      buscador.value = '';
+      document.getElementById('filtroEstado').value = '';
+      abrirPestana('tabReservaciones');
+      cargarReservaciones();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function notificacion(tipo, id, titulo, cuerpo) {
-    if (!hayNotif() || Notification.permission !== 'granted') return;
-    try {
-      const n = new Notification(titulo, { body: cuerpo, tag: id, icon: 'img/foto1.png', requireInteraction: true });
-      n.onclick = () => { irA(tipo); n.close(); };
-    } catch (e) { /* algunos celulares no permiten crear notificaciones desde la página */ }
+  // Todo se escribe como texto: un nombre con HTML no se ejecuta
+  function mostrar(tipo, titulo, cuerpo, fila) {
+    const el = document.createElement('div');
+    el.className = 'aviso ' + tipo;
+    el.setAttribute('role', 'alert');
+    const icono = document.createElement('span'); icono.className = 'aviso-icono'; icono.textContent = tipo === 'pedido' ? '🧾' : '📅';
+    const texto = document.createElement('div'); texto.className = 'aviso-texto';
+    const t = document.createElement('strong'); t.textContent = titulo;
+    const c = document.createElement('span'); c.textContent = cuerpo;
+    texto.append(t, c);
+    const ver = document.createElement('button'); ver.type = 'button'; ver.className = 'btn'; ver.textContent = 'Ver';
+    ver.addEventListener('click', () => { irA(tipo, fila); el.remove(); });
+    const cerrar = document.createElement('button'); cerrar.type = 'button'; cerrar.className = 'aviso-cerrar';
+    cerrar.setAttribute('aria-label', 'Cerrar aviso'); cerrar.textContent = '✕';
+    cerrar.addEventListener('click', () => el.remove());
+    el.append(icono, texto, ver, cerrar);
+    lista.prepend(el);
+    while (lista.children.length > 5) lista.lastElementChild.remove();
   }
 
   function detallePedido(f) {
@@ -1056,31 +1049,21 @@ const avisos = (() => {
   }
 
   function nuevo(tipo, fila) {
-    if (!activo || !fila) return;
+    if (!fila) return;
     const id = tipo + ':' + (fila.id || fila.folio);
     if (vistos.has(id)) return;
     vistos.add(id);
     const titulo = (tipo === 'pedido' ? 'Nuevo pedido ' : 'Nueva reservación ') + (fila.folio || '');
     const cuerpo = tipo === 'pedido' ? detallePedido(fila) : detalleReserva(fila);
+    mostrar(tipo, titulo, cuerpo, fila);
     sonido(tipo);
-    aviso(tipo, titulo, cuerpo);
-    if (document.hidden || !document.hasFocus()) {
-      notificacion(tipo, id, titulo, cuerpo);
-      parpadear(titulo);
-      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-    }
+    if (document.hidden || !document.hasFocus()) parpadear(titulo);
   }
-
-  boton.addEventListener('click', () => (activo ? desactivar() : activar()));
-  window.addEventListener('focus', detenerParpadeo);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) { detenerParpadeo(); pedirPantalla(); }
-  });
 
   return {
     nuevo,
-    iniciar() { activo = leer(); if (activo) ctxAudio(); pintar(); pedirPantalla(); },
-    pausar() { soltarPantalla(); detenerParpadeo(); }
+    iniciar() { if (sonidoOn) ctxAudio(); pintarSonido(); },
+    pausar() { detenerParpadeo(); lista.replaceChildren(); }
   };
 })();
 </script>
