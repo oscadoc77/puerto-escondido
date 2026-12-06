@@ -73,6 +73,23 @@ telefonoInput.addEventListener('change', () => {
   if (d) telefonoInput.value = d;
 });
 
+// Qué mostrar cuando la base de datos rechaza la reservación.
+// Los rechazos de la función (código P0001) ya traen un mensaje en español pensado para el cliente
+// (por ejemplo, el límite de reservaciones por teléfono), así que se muestra tal cual.
+function textoErrorReserva(error) {
+  const m = String((error && error.message) || '');
+  if (/load failed|failed to fetch|networkerror|network request failed/i.test(m)) {
+    return 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.';
+  }
+  if (error && error.code === 'P0001' && m) return m;
+  if (error && error.code === '23505') { // folio repetido: se genera otro y se vuelve a intentar con el botón
+    folioActual = generarFolio();
+    folioPreview.textContent = folioActual;
+    return 'Se cruzó el folio con otra reservación. Ya generamos uno nuevo: presiona "Confirmar reservación" otra vez.';
+  }
+  return 'No se pudo registrar la reservación en este momento. Intenta de nuevo o llámanos al +52 33 3162 2257.';
+}
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // cierra el teclado
@@ -117,9 +134,7 @@ form.addEventListener('submit', async (e) => {
 
   if (error) {
     console.error('Error al guardar en SQL:', error);
-    alert(/load failed|failed to fetch|networkerror/i.test(String(error.message || ''))
-      ? 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'
-      : 'No se pudo registrar la reservación en este momento. Intenta de nuevo.');
+    alert(textoErrorReserva(error));
     return;
   }
 
