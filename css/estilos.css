@@ -890,3 +890,10 @@ a, button{ -webkit-tap-highlight-color:transparent; } /* el resaltado gris de iO
   .stamp{ animation:none; transform:rotate(-8deg) scale(1); }
   .gallery-item img{ transition:none; }
 }
+
+/* QR de la reservación (en la confirmación) */
+.qr-reserva{ background:#fff; padding:12px; border-radius:12px; width:max-content; max-width:100%; margin:16px auto 8px; line-height:0; }
+.qr-reserva img, .qr-reserva canvas{ width:180px; height:180px; max-width:100%; display:block; }
+.qr-reserva:empty{ display:none; }
+.confirm .qr-ayuda{ color:rgba(239,230,210,0.8); font-size:0.85rem; max-width:300px; margin:0 auto 4px; }
+.confirm .qr-ayuda[hidden]{ display:none; }

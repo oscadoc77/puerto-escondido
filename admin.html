@@ -393,7 +393,11 @@ async function cargarReservaciones() {
     .order('fecha', { ascending: true })
     .order('hora', { ascending: true });
 
-  if (!modoTodas && filtroFecha.value) {
+  // Si se llegó desde el código QR de una reservación, solo se trae esa
+  const reservaBuscada = new URLSearchParams(location.search).get('reserva');
+  if (reservaBuscada) {
+    query = query.eq('folio', reservaBuscada);
+  } else if (!modoTodas && filtroFecha.value) {
     query = query.eq('fecha', filtroFecha.value);
   } else {
     query = query.gte('fecha', fechaLocalHoy());
@@ -405,13 +409,19 @@ async function cargarReservaciones() {
     return;
   }
   reservasCache = data || [];
+  // El selector de fecha muestra el día de la reservación escaneada
+  if (reservaBuscada && reservasCache[0]) filtroFecha.value = String(reservasCache[0].fecha).slice(0, 10);
   renderizar();
 }
 
 function renderizar() {
   const q = buscador.value.toLowerCase().trim();
   const estadoSel = document.getElementById('filtroEstado').value;
-  const filtradas = reservasCache.filter(r => {
+  const reservaBuscada = new URLSearchParams(location.search).get('reserva');
+  const avisoQr = reservaBuscada
+    ? `<p class="mono" style="font-size:0.9rem; margin-bottom:10px;">Reservación escaneada: <strong>${esc(reservaBuscada)}</strong> · <a href="admin.html">Ver todas las reservaciones</a></p>`
+    : '';
+  const filtradas = reservaBuscada ? reservasCache : reservasCache.filter(r => {
     if (estadoSel && r.estado !== estadoSel) return false;
     if (!q) return true;
     return (
@@ -423,11 +433,12 @@ function renderizar() {
 
   const cont = document.getElementById('listaReservas');
   if (filtradas.length === 0) {
-    cont.innerHTML = '<p style="color:var(--ink-soft); padding:20px 0;">No hay reservaciones registradas para este filtro.</p>';
+    cont.innerHTML = avisoQr + '<p style="color:var(--ink-soft); padding:20px 0;">' +
+      (reservaBuscada ? 'No se encontró esa reservación.' : 'No hay reservaciones registradas para este filtro.') + '</p>';
     return;
   }
 
-  cont.innerHTML = filtradas.map(r => {
+  cont.innerHTML = avisoQr + filtradas.map(r => {
     const c = r.clientes || {};
     const visitas = c.total_visitas || 1;
     // Acción rápida de 1 clic según el estatus actual
@@ -549,9 +560,13 @@ function suscribirTiempoReal() {
     .subscribe();
 }
 
-filtroFecha.addEventListener('change', () => { modoTodas = false; cargarReservaciones(); });
-document.getElementById('btnHoy').addEventListener('click', () => { modoTodas = false; filtroFecha.value = fechaLocalHoy(); cargarReservaciones(); });
-document.getElementById('btnTodas').addEventListener('click', () => { modoTodas = true; cargarReservaciones(); });
+// Si el panel se abrió con el QR de una reservación, al usar los filtros normales se quita ese filtro
+function limpiarReservaEscaneada() {
+  if (new URLSearchParams(location.search).get('reserva')) history.replaceState(null, '', location.pathname);
+}
+filtroFecha.addEventListener('change', () => { limpiarReservaEscaneada(); modoTodas = false; cargarReservaciones(); });
+document.getElementById('btnHoy').addEventListener('click', () => { limpiarReservaEscaneada(); modoTodas = false; filtroFecha.value = fechaLocalHoy(); cargarReservaciones(); });
+document.getElementById('btnTodas').addEventListener('click', () => { limpiarReservaEscaneada(); modoTodas = true; cargarReservaciones(); });
 buscador.addEventListener('input', renderizar);
 document.getElementById('filtroEstado').addEventListener('change', renderizar);
 
@@ -1002,6 +1017,7 @@ const avisos = (() => {
       abrirPestana('tabPedidos');
       cargarPedidos();
     } else {
+      limpiarReservaEscaneada();
       modoTodas = false;
       if (fila && fila.fecha) filtroFecha.value = String(fila.fecha).slice(0, 10);
       buscador.value = '';

@@ -131,6 +131,7 @@ form.addEventListener('submit', async (e) => {
   document.getElementById('confirmDetails').textContent =
     `Mesa para ${personas} · ${fecha} a las ${hora}`;
   document.getElementById('confirmFolio').textContent = `Folio ${folioActual}`;
+  mostrarQr(folioActual);
 
   form.classList.add('hidden');
   confirmBlock.classList.add('show');
@@ -138,7 +139,29 @@ form.addEventListener('submit', async (e) => {
   (confirmBlock.closest('.ticket-wrap') || confirmBlock).scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
+// Código QR de la reservación: al escanearlo el restaurante abre esta reservación en su panel
+// (solo lo ve quien tiene acceso al panel; el QR lleva únicamente el folio)
+function mostrarQr(folio) {
+  const caja = document.getElementById('resQr');
+  const ayuda = document.getElementById('resQrAyuda');
+  if (!caja) return;
+  caja.innerHTML = '';
+  let ok = false;
+  try {
+    if (typeof QRCode === 'undefined') throw new Error('sin QR');
+    const urlPanel = new URL('admin.html?reserva=' + encodeURIComponent(folio), location.href).href;
+    // Se dibuja al doble de tamaño para que se vea nítido en pantallas retina
+    new QRCode(caja, { text: urlPanel, width: 360, height: 360, correctLevel: QRCode.CorrectLevel.M });
+    ok = true;
+  } catch (err) {
+    caja.innerHTML = '';
+  }
+  if (ayuda) ayuda.hidden = !ok;
+}
+
 document.getElementById('newReservation').addEventListener('click', () => {
+  const cajaQr = document.getElementById('resQr');
+  if (cajaQr) cajaQr.innerHTML = '';
   form.reset();
   horaSelect.innerHTML = '<option value="">Selecciona</option>';
   document.querySelectorAll('.field').forEach(f => f.classList.remove('error'));

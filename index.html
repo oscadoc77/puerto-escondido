@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="img/foto1.png">
 <link rel="apple-touch-icon" href="img/foto1.png">
 <title>Puerto Escondido — Reservaciones</title>
-<link rel="stylesheet" href="css/estilos.css?v=2026112811">
+<link rel="stylesheet" href="css/estilos.css?v=2026120501">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
@@ -174,6 +174,8 @@
         <h3 id="confirmName">¡Gracias!</h3>
         <p id="confirmDetails"></p>
         <p class="folio-big" id="confirmFolio"></p>
+        <div class="qr-reserva" id="resQr" role="img" aria-label="Código QR de tu reservación"></div>
+        <p class="qr-ayuda" id="resQrAyuda" hidden>Muestra este código al llegar para que te ubiquemos más rápido. Tómale una captura de pantalla para guardarlo.</p>
         <p class="llamar-msg">Tu reservación está lista. Si tienes cualquier duda, llama al restaurante:</p>
         <a class="submit-btn wa-btn" href="tel:+523331622257">+52 33 3162 2257</a>
         <button class="new-res" id="newReservation">Hacer otra reservación</button>
@@ -204,7 +206,8 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/reservas.js"></script>
+<script src="js/qrcode.min.js"></script>
+<script src="js/reservas.js?v=20261205"></script>
 <script src="js/menu.js"></script>
 <script src="js/intro.js"></script>
 </body>
