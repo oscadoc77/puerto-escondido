@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="img/foto1.png">
 <link rel="apple-touch-icon" href="img/foto1.png">
 <title>Puerto Escondido — Reservaciones</title>
-<link rel="stylesheet" href="css/estilos.css?v=2026120501">
+<link rel="stylesheet" href="css/estilos.css?v=2026120601">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
@@ -117,6 +117,11 @@
       </div>
       <p class="ticket-sub">Llena tus datos — te confirmamos aquí mismo.</p>
 
+      <div class="mis-reservas" id="misReservas" hidden>
+        <p class="mis-reservas-titulo">Tus reservaciones en este dispositivo</p>
+        <ul id="misReservasLista"></ul>
+      </div>
+
       <form id="resForm" novalidate>
         <div class="field" id="field-nombre">
           <label for="nombre">Nombre completo</label>
@@ -175,7 +180,8 @@
         <p id="confirmDetails"></p>
         <p class="folio-big" id="confirmFolio"></p>
         <div class="qr-reserva" id="resQr" role="img" aria-label="Código QR de tu reservación"></div>
-        <p class="qr-ayuda" id="resQrAyuda" hidden>Muestra este código al llegar para que te ubiquemos más rápido. Tómale una captura de pantalla para guardarlo.</p>
+        <p class="qr-ayuda" id="resQrAyuda" hidden>Muestra este código al llegar para que te ubiquemos más rápido.</p>
+        <a class="qr-enlace" id="resQrEnlace" href="reservacion.html" hidden>Abrir mi código en su propia página para guardarlo o compartirlo</a>
         <p class="llamar-msg">Tu reservación está lista. Si tienes cualquier duda, llama al restaurante:</p>
         <a class="submit-btn wa-btn" href="tel:+523331622257">+52 33 3162 2257</a>
         <button class="new-res" id="newReservation">Hacer otra reservación</button>
@@ -207,7 +213,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/qrcode.min.js"></script>
-<script src="js/reservas.js?v=20261205"></script>
+<script src="js/mis-reservas.js?v=20261206"></script>
+<script src="js/reservas.js?v=20261206"></script>
 <script src="js/menu.js"></script>
 <script src="js/intro.js"></script>
 </body>

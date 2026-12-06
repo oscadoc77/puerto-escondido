@@ -132,6 +132,12 @@ form.addEventListener('submit', async (e) => {
     `Mesa para ${personas} · ${fecha} a las ${hora}`;
   document.getElementById('confirmFolio').textContent = `Folio ${folioActual}`;
   mostrarQr(folioActual);
+  // Se guarda en este dispositivo para poder volver a ver el código sin tomar captura
+  if (typeof MisReservas !== 'undefined') {
+    MisReservas.guardar({ folio: folioActual, nombre: primerNombre, fecha, hora, personas: parseInt(personas, 10) });
+  }
+  const tarjeta = document.getElementById('misReservas');
+  if (tarjeta) tarjeta.hidden = true; // mientras se ve la confirmación no se repite arriba
 
   form.classList.add('hidden');
   confirmBlock.classList.add('show');
@@ -144,6 +150,7 @@ form.addEventListener('submit', async (e) => {
 function mostrarQr(folio) {
   const caja = document.getElementById('resQr');
   const ayuda = document.getElementById('resQrAyuda');
+  const enlaceCodigo = document.getElementById('resQrEnlace');
   if (!caja) return;
   caja.innerHTML = '';
   let ok = false;
@@ -157,11 +164,44 @@ function mostrarQr(folio) {
     caja.innerHTML = '';
   }
   if (ayuda) ayuda.hidden = !ok;
+  if (enlaceCodigo) {
+    enlaceCodigo.href = typeof MisReservas !== 'undefined' ? MisReservas.enlace(folio) : 'reservacion.html?folio=' + encodeURIComponent(folio);
+    enlaceCodigo.hidden = false; // aunque falle el QR, la página de la reservación vuelve a intentarlo
+  }
 }
+
+// Lista "Tus reservaciones en este dispositivo" (arriba del formulario)
+function pintarMisReservas() {
+  const tarjeta = document.getElementById('misReservas');
+  const lista = document.getElementById('misReservasLista');
+  if (!tarjeta || !lista || typeof MisReservas === 'undefined') return;
+  const mias = MisReservas.leer();
+  lista.replaceChildren(...mias.map(r => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = MisReservas.enlace(r.folio);
+    const datos = document.createElement('span');
+    datos.className = 'mr-datos';
+    const folioEl = document.createElement('strong');
+    folioEl.textContent = r.folio;
+    const detalle = document.createElement('small');
+    detalle.textContent = MisReservas.formato(r);
+    datos.append(folioEl, detalle);
+    const ver = document.createElement('span');
+    ver.className = 'mr-ver';
+    ver.textContent = 'Ver código QR';
+    a.append(datos, ver);
+    li.append(a);
+    return li;
+  }));
+  tarjeta.hidden = mias.length === 0;
+}
+pintarMisReservas();
 
 document.getElementById('newReservation').addEventListener('click', () => {
   const cajaQr = document.getElementById('resQr');
   if (cajaQr) cajaQr.innerHTML = '';
+  pintarMisReservas();
   form.reset();
   horaSelect.innerHTML = '<option value="">Selecciona</option>';
   document.querySelectorAll('.field').forEach(f => f.classList.remove('error'));

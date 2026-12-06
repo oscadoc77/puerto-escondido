@@ -897,3 +897,22 @@ a, button{ -webkit-tap-highlight-color:transparent; } /* el resaltado gris de iO
 .qr-reserva:empty{ display:none; }
 .confirm .qr-ayuda{ color:rgba(239,230,210,0.8); font-size:0.85rem; max-width:300px; margin:0 auto 4px; }
 .confirm .qr-ayuda[hidden]{ display:none; }
+
+/* Reservación: enlace en la confirmación, lista guardada en el dispositivo y página propia */
+.confirm .qr-enlace{ display:block; color:var(--gold); text-decoration:underline; text-underline-offset:3px; font-size:0.9rem; max-width:300px; margin:10px auto 4px; }
+.confirm .qr-enlace[hidden]{ display:none; }
+.mis-reservas{ border:1px dashed rgba(239,230,210,0.35); border-radius:12px; padding:12px 14px 4px; margin:0 0 20px; }
+.mis-reservas[hidden]{ display:none; }
+.mis-reservas-titulo{ font-family:'IBM Plex Mono', monospace; font-size:0.72rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--gold); margin:0 0 4px; }
+.mis-reservas ul{ list-style:none; margin:0; padding:0; }
+.mis-reservas li + li{ border-top:1px solid rgba(239,230,210,0.15); }
+.mis-reservas a{ display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:52px; padding:8px 0; color:var(--paper); text-decoration:none; }
+.mr-datos{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.mr-datos strong{ font-family:'IBM Plex Mono', monospace; font-size:0.95rem; }
+.mr-datos small{ font-size:0.85rem; color:rgba(239,230,210,0.75); }
+.mr-ver{ color:var(--gold); text-decoration:underline; text-underline-offset:3px; font-size:0.9rem; white-space:nowrap; }
+.ticket-enlace{ display:block; text-align:center; margin-top:14px; color:var(--blue); text-decoration:underline; text-underline-offset:3px; font-size:0.95rem; padding:8px 0; }
+.res-ayuda{ font-size:0.85rem; color:#4A5A60; text-align:center; margin:12px 0 0; }
+.ticket-card form label{ display:block; font-weight:600; margin:14px 0 6px; }
+.ticket-card form input{ width:100%; padding:12px; border:1px solid var(--line); border-radius:var(--radius); background:var(--paper); color:var(--ink); font:inherit; font-size:1rem; text-transform:uppercase; -webkit-appearance:none; appearance:none; }
+.res-error{ color:var(--warn); font-size:0.9rem; margin:8px 0 0; min-height:1.2em; }

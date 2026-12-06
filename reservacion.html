@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F1EBDC">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<link rel="icon" type="image/png" href="img/foto1.png">
+<link rel="apple-touch-icon" href="img/foto1.png">
+<title>Puerto Escondido — Tu reservación</title>
+<link rel="stylesheet" href="css/estilos.css?v=2026120601">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="js/qrcode.min.js"></script>
+</head>
+<body>
+<header class="site">
+  <div class="nav-inner">
+    <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
+      <img src="img/foto1.png" alt="Puerto Escondido">
+      <span class="brand-text">Puerto Escondido<small>Cocina del mar</small></span>
+    </a>
+    <nav class="links">
+      <a href="index.html#menu">Menú</a>
+      <a href="index.html#ticket-form">Reservar</a>
+      <a href="index.html#contacto">Contacto</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="pedidos.html" class="nav-cta">Hacer pedido</a>
+      <a href="index.html#ticket-form" class="nav-cta">Reservar mesa</a>
+    </div>
+  </div>
+</header>
+
+<main class="menu-wrap ticket-page">
+  <div class="ticket-card">
+    <div class="eyebrow">Mesa reservada</div>
+    <h1>Tu reservación</h1>
+    <p class="ticket-folio" id="rFolio"></p>
+
+    <!-- Con folio: el código QR -->
+    <div id="rConFolio" hidden>
+      <div class="ticket-qr">
+        <div id="rQr" class="qr-caja" role="img" aria-label="Código QR de tu reservación"></div>
+        <p>Muestra este código al llegar para que te ubiquemos más rápido.</p>
+      </div>
+
+      <div class="ticket-nombre" id="rNombre"></div>
+      <p class="ticket-pago" id="rDetalle"></p>
+
+      <div class="ped-info-bloque">
+        <span><strong>Dirección:</strong> Av. Miguel López de Legaspi 1934, Guadalajara</span>
+        <span><strong>Horario:</strong> lunes a domingo, 11:00 – 19:00</span>
+      </div>
+
+      <button class="btn-pedido ticket-btn" id="rCompartir" type="button">Compartir mi código</button>
+      <p class="res-ayuda" id="rMensaje">Guarda este enlace (en tus notas o en favoritos): aquí siempre podrás volver a ver tu código.</p>
+      <a class="ticket-enlace" href="tel:+523331622257">¿Cambios o dudas? Llama al restaurante</a>
+      <a class="ticket-enlace" href="index.html#ticket-form">Hacer otra reservación</a>
+    </div>
+
+    <!-- Sin folio: se escribe -->
+    <form id="rBuscar" hidden novalidate>
+      <p class="ticket-pago">Escribe el folio de tu reservación (empieza con RZ y lo viste al reservar) para ver tu código QR.</p>
+      <label for="rFolioInput">Folio</label>
+      <input id="rFolioInput" maxlength="7" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="RZ-1234">
+      <p class="res-error" id="rError" role="alert"></p>
+      <button class="btn-pedido ticket-btn" type="submit">Ver mi código</button>
+      <a class="ticket-enlace" href="tel:+523331622257">¿No lo encuentras? Llama al restaurante</a>
+    </form>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div><strong>Puerto Escondido</strong> Cocina del Mar · Guadalajara</div>
+    <div>© 2026 Puerto Escondido. Todos los derechos reservados.</div>
+  </div>
+</footer>
+<script src="js/mis-reservas.js?v=20261206"></script>
+<script src="js/reservacion.js?v=20261206"></script>
+</body>
+</html>
