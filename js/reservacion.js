@@ -40,23 +40,12 @@ if (folio) {
   }
 
   // Compartir (hoja de compartir del teléfono) o, si no existe, copiar el enlace
-  const urlPagina = MisReservas.enlace(folio);
-  const boton = $('rCompartir');
-  const puedeCompartir = typeof navigator.share === 'function';
-  if (!puedeCompartir) boton.textContent = 'Copiar enlace de mi código';
-  boton.addEventListener('click', async () => {
-    if (puedeCompartir) {
-      try {
-        await navigator.share({ title: 'Mi reservación en Puerto Escondido', text: 'Folio ' + folio, url: urlPagina });
-      } catch (e) { /* la persona cerró la hoja de compartir */ }
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(urlPagina);
-      $('rMensaje').textContent = '¡Enlace copiado! Pégalo en tus notas o mándatelo para tenerlo a la mano.';
-    } catch (e) {
-      window.prompt('Copia este enlace para guardarlo:', urlPagina);
-    }
+  activarCompartir({
+    boton: $('rCompartir'),
+    mensaje: $('rMensaje'),
+    url: MisReservas.enlace(folio),
+    titulo: 'Mi reservación en Puerto Escondido',
+    texto: 'Folio ' + folio
   });
 } else {
   $('rFolio').textContent = '';

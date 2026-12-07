@@ -23,6 +23,22 @@ try {
   caja.textContent = 'No se pudo cargar el código QR. Da tu folio en el mostrador.';
 }
 
+// Compartir el enlace del código (hoja de compartir del teléfono o copiar enlace).
+// El enlace funciona en cualquier dispositivo: lleva solo el folio y el QR se vuelve a dibujar.
+if (/^PD-\d{4}$/.test(folio) && typeof activarCompartir === 'function') {
+  const boton = document.getElementById('tCompartir');
+  const ayuda = document.getElementById('tMensaje');
+  boton.hidden = false;
+  ayuda.hidden = false;
+  activarCompartir({
+    boton,
+    mensaje: ayuda,
+    url: new URL('ticket.html?folio=' + encodeURIComponent(folio), location.href).href,
+    titulo: 'Mi pedido en Puerto Escondido',
+    texto: 'Folio ' + folio
+  });
+}
+
 if (ticket) {
   document.getElementById('tNombre').textContent = 'A nombre de ' + ticket.nombre;
   document.getElementById('tLineas').innerHTML = ticket.lineas.map(l =>
@@ -30,6 +46,6 @@ if (ticket) {
   ).join('');
   document.getElementById('tTotal').textContent = pesos(ticket.total);
 } else {
-  document.getElementById('tLineas').innerHTML = '<p class="ped-vacio">Guarda tu folio: te lo pedirán al recoger.</p>';
+  document.getElementById('tLineas').innerHTML = '<p class="ped-vacio">Muestra tu código o tu folio en el mostrador: ahí vemos los detalles de tu pedido.</p>';
   document.getElementById('tTotal').textContent = '';
 }
